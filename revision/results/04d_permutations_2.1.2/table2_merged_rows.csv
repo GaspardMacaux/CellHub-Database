@@ -1,0 +1,6 @@
+"subset","n_db_interactions","n_calls","n_lr","n_pathways","perm_calls","perm_calls_mean","perm_calls_max","perm_to_real_ratio"
+"merged",9800,5397,574,39,"7/55/67/120/85",66.8,120,0.012
+"consensus_2plus",2955,2352,228,32,"0/45/16/84/66",42.2,84,0.018
+"curated",5672,2685,278,39,"0/27/30/84/66",41.4,84,0.015
+"tier_high",906,458,49,23,"0/14/16/20/20",14,20,0.031
+"recommended",3908,2047,194,30,"0/27/21/59/43",30,59,0.015
