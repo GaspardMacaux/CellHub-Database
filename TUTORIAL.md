@@ -1,6 +1,7 @@
 # CellHub Database tutorial
 
 This tutorial shows how to use CellHub Database (CellHubDB) release 2.1.2 in four ways:
+
 - in R with CellChat;
 - in Python with pandas or LIANA+;
 - through the Cell-Hub graphical interface;
@@ -12,7 +13,7 @@ Release 2.1.2 is archived on Zenodo ([doi:10.5281/zenodo.24283592](https://doi.o
 |---|---|---|
 | `CellHubDB_2.1.2.rds` | All 21 species, one CellChat-format database per species | c08462e1beeb9ae9013a87a86fe106d1 |
 | `CellHubDB_2.1.2_tsv.zip` | The same content as tab-separated tables, plus a LIANA+ resource per species | f9aef2d43d43549d25e376d553c7d8aa |
-| `CellHubDB_2.1.2_app_databases.zip` | Per-species and per-source files used by the Cell-Hub application | |
+| `CellHubDB_2.1.2_app_databases.zip` | Per-species and per-source files used by the Cell-Hub application | c02d74cb50836dcf1bc2488c03ede03d |
 
 ---
 
@@ -23,7 +24,7 @@ Release 2.1.2 is archived on Zenodo ([doi:10.5281/zenodo.24283592](https://doi.o
 - `interaction`: one row per ligand–receptor interaction. It has the CellChat columns (`interaction_name`, `pathway_name`, `ligand`, `receptor`, `agonist`, `antagonist`, `co_A_receptor`, `co_I_receptor`, `evidence`, `annotation`, `interaction_name_2`) and the CellHubDB columns below.
 - `complex`: multi-subunit ligands and receptors with their subunits. It is filled for human, mouse and zebrafish only; the sources of the other species list receptors subunit by subunit.
 - `cofactor`: agonists, antagonists and co-receptors.
-- `geneInfo`: the gene reference table, genome-wide (Ensembl 112 or Ensembl Plants 59).
+- `geneInfo`: the gene reference table, genome-wide (Ensembl 112 or Ensembl Plants 59; for human, mouse and zebrafish, the CellChatDB table completed with the Ensembl symbols it lacks), with every gene used by an interaction.
 
 CellHubDB columns of the `interaction` table:
 
@@ -34,10 +35,10 @@ CellHubDB columns of the `interaction` table:
 | `n_curated_sources` | Number of sources supporting the interaction with curated evidence |
 | `confidence_tier` | `high` (2 or more curated sources), `medium` (1 curated source), `low` (no curated source: orthology-inferred or computationally predicted only) |
 | `predicted_only` | TRUE when no source gives curated evidence (same as tier `low`) |
-| `role_corroborated` | TRUE when the ligand gene is used as a ligand, and the receptor gene as a receptor, by 2 or more curated sources (human and mouse; NA for the other species) |
+| `role_corroborated` | TRUE when the ligand gene is used as a ligand, and the receptor gene as a receptor, by 2 or more curated sources (human, mouse and *Arabidopsis*; NA for the other species, which have fewer than two curated sources) |
 | `is_complex` | TRUE when the ligand or the receptor is a multi-subunit complex |
 
-A source counts as curated for a pair unless it flags the pair as inferred or predicted: connectomeDB2025 "Inferred" pairs, CellChatDB zebrafish pairs projected from mouse, FlyPhoneDB2 pairs below high confidence, PlantPhoneDB orthology or STRING pairs, PlantCellChatDB pairs without experimental validation, and all NicheNet v2 pairs.
+A source counts as curated for a pair unless it flags the pair as inferred or predicted: connectomeDB2025 "Inferred" pairs, CellChatDB zebrafish pairs (projected by CellChatDB), FlyPhoneDB2 pairs below high confidence, *C. elegans* pairs not marked "Literature supported", PlantPhoneDB orthology or STRING pairs, PlantCellChatDB pairs not marked "experimentally validated", and all NicheNet v2 pairs. The rule for each source is `SUPPORT_RULES` in `R/cellhubdb_functions.R`.
 
 ---
 
@@ -137,13 +138,14 @@ When the same gene pair appears in several CellChat interactions (a complex writ
 
 ## 4. In Cell-Hub (no code)
 
-CellHubDB 2.1.2 is built into the Cell-Hub Docker image (`gaspardmacaux/cell-hub:2.0.0`); see the [Cell-Hub tutorial](https://github.com/GaspardMacaux/Cell-Hub/blob/main/TUTORIAL.md), section 3.
+CellHubDB 2.1.2 is built into the Cell-Hub Docker image (`gaspardmacaux/cell-hub:2.0.15`); see also the [Cell-Hub tutorial](https://github.com/GaspardMacaux/Cell-Hub/blob/main/TUTORIAL.md), section 3.
 
-1. **CellChat → Load dataset**: click **Use current object** (an object analysed in Cell-Hub) or load a Seurat object (`.rds`).
-2. **Select Species**, then **All databases (merged)** or **Select individual databases**. With selected sources, the tiers are recomputed on the sources kept.
-3. **Confidence tiers to keep**. The default is set per species: high + medium with confirmed roles for human and mouse, all tiers for the other species. Click **Load Database**. **Database Information** gives the number of interactions per tier.
-4. **Genes of interest**: paste a list of genes, click **Add list**, then **Show interactions in the database**. This lists their interactions without running CellChat, like section 2.3.
-5. **Ligand-Receptor → Create & Analyze**, then the bubble and chord plots. Both can be restricted to a gene list.
+1. **CellChat → Load dataset**: click **Use current object** (an object analysed in Cell-Hub) or load a Seurat object (`.rds`). A saved Cell-Hub analysis (Seurat object with its CellChat objects) is loaded the same way.
+2. **Select Species**, then, in **Database Selection**, **All databases (merged)** or **Select individual databases**. With selected sources, the tiers are recomputed on the sources kept.
+3. **Confidence tiers to keep** (High, Medium, Low) and **Medium: confirmed ligand / receptor roles only**. The default is set per species: high + medium with confirmed roles for human and mouse, all tiers for the other species. Click **Load Database**. **Database Information** gives the number of interactions per tier.
+4. **Genes of interest** (optional): paste a list of genes, click **Add list**, then **Show interactions in the database**. This lists their interactions, with tier and sources, without running CellChat, like section 2.3.
+5. **Ligand-Receptor**: choose the metadata column that defines the cell groups (for example cell types) and, optionally, one or two other columns (for example condition), which are combined with it into groups such as MuSC_WT and MuSC_KO in a single CellChat object. Give an object name and click **Create & Analyze**. Cell-Hub runs the CellChat workflow of section 2.4 with the loaded database; groups of 10 cells or fewer are excluded and reported.
+6. Explore the results as bubble plots and chord diagrams of selected senders and receivers, both of which can be restricted to a gene list, and export the significant interactions as tables. **Save Analysis** saves the Seurat object with its CellChat objects.
 
 ---
 
@@ -153,18 +155,20 @@ The raw sources are not stored in the repository. A download script gets them fr
 
 ```bash
 git clone https://github.com/GaspardMacaux/CellHub-Database.git && cd CellHub-Database
-Rscript pipeline/00_download_sources.R --install     # installs the R packages at pinned versions and downloads the sources
+Rscript pipeline/00_download_sources.R --install     # downloads the sources to data/raw/ and checks every file
 bash run_pipeline.sh --convert                       # conversion, harmonization, curation, consolidation, CellChat checks
 md5sum release/*/CellHubDB*.rds
 ```
 
-Three sources have no versioned download: CellTalkDB, connectomeDB2025 and PlantCellChatDB. The CellTalkDB and connectomeDB2025 files are deposited on Zenodo. PlantCellChatDB states no licence and is not redistributed: download its files as explained by `00_download_sources.R`, which then checks their checksums.
+Three sources have no versioned download: CellTalkDB, connectomeDB2025 and PlantCellChatDB. The CellTalkDB and connectomeDB2025 files are deposited on Zenodo. PlantCellChatDB states no licence and is not redistributed: download its five csv files from the PlantCellChatDB web site into `data/raw/PlantCellChatDB/` (file names in `config/source_retrieval.tsv`); `00_download_sources.R` then checks their checksums. The R packages read by the pipeline must be installed at the commits given in `config/source_retrieval.tsv`; the script stops if a package is at another commit.
 
 The revision analyses are in `revision/`:
 - `04_benchmark_cellchat.R`: CellChat on the muscle dataset with each database, and permuted labels;
-- `04b_musc_shortlist.R`: new interactions of muscle stem cells, for the literature check;
+- `04b_musc_shortlist.R`: interactions of muscle stem cells absent from CellChatDB;
+- `04d_permutations_merged_2.1.2.R`: permutation control of the merged database (Table 2);
 - `04c_merged_calls_by_source.R`: calls of the merged database by evidence;
-- `13_conservation_direct_inferred.R`: conservation between species, curated and inferred pairs separated;
+- `13_conservation_direct_inferred.R` and `13b_conservation_figure.R`: conservation between species, curated and inferred pairs separated;
+- `fig3_musc_myonuclei_2.1.2.R` and `fig3_all_tiers_2.1.2.R`: the comparison between muscle stem cells and myonuclei with CellChatDB, the recommended set and all tiers;
 - `15_placeholders_2.1.2.R`: the 2.1.2 patch.
 
 `pipeline/15_export_tsv.R` writes the tab-separated tables of section 3.
@@ -173,6 +177,6 @@ The revision analyses are in `revision/`:
 
 ## 6. Licences and citation
 
-The pipeline and the release files are GPL-3.0. Each source keeps its own licence (Table 3 of the article and `config/source_retrieval.tsv`); cite the sources you rely on, in addition to CellHubDB.
+The pipeline is distributed under GPL-3.0. Each source keeps its own licence (Table 3 of the article and `config/source_retrieval.tsv`); cite the sources you rely on, in addition to CellHubDB.
 
 Questions and problems: https://github.com/GaspardMacaux/CellHub-Database/issues
