@@ -1,4 +1,4 @@
-# Cell-Hub Database (CellHubDB) — Multi-Species Curated Ligand–Receptor Interaction Database
+# CellHub Database (CellHubDB) — Multi-Species Curated Ligand–Receptor Interaction Database
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24283592.svg)](https://doi.org/10.5281/zenodo.24283592)
 
